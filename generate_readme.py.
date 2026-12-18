@@ -1,0 +1,63 @@
+import os
+
+PROJECT_FOLDER = "."
+OUTPUT_FILE = "README.md"
+
+IGNORE_DIRS = {
+    ".git", "node_modules", "dist", "build",
+    ".venv", "venv", "__pycache__", "coverage"
+}
+
+IGNORE_FILES = {
+    ".env", "generate_readme.py"
+}
+
+LANGUAGES = {
+    ".ts": "typescript",
+    ".tsx": "tsx",
+    ".js": "javascript",
+    ".jsx": "jsx",
+    ".html": "html",
+    ".css": "css",
+    ".json": "json",
+    ".py": "python",
+    ".md": "markdown",
+    ".sql": "sql"
+}
+
+# Keep a backup of your existing README before running.
+
+with open(OUTPUT_FILE, "w", encoding="utf-8") as readme:
+    readme.write("# Project Source Code\n\n")
+    readme.write("Complete source code of the project.\n\n")
+
+    for root, dirs, files in os.walk(PROJECT_FOLDER):
+        dirs[:] = [d for d in dirs if d not in IGNORE_DIRS]
+
+        for filename in sorted(files):
+            if filename in IGNORE_FILES or filename == OUTPUT_FILE:
+                continue
+
+            path = os.path.join(root, filename)
+            ext = os.path.splitext(filename)[1].lower()
+
+            if ext not in LANGUAGES:
+                continue
+
+            try:
+                with open(path, "r", encoding="utf-8") as file:
+                    code = file.read()
+
+                relative_path = os.path.relpath(path, PROJECT_FOLDER)
+
+                readme.write(f"## {relative_path}\n\n")
+                readme.write(f"```{LANGUAGES[ext]}\n")
+                readme.write(code)
+                if not code.endswith("\n"):
+                    readme.write("\n")
+                readme.write("```\n\n")
+
+            except (UnicodeDecodeError, OSError):
+                print("Skipped:", path)
+
+print("README generated successfully!")
